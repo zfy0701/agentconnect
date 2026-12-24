@@ -50,6 +50,7 @@ export interface LogtoSetupDesired {
   sso?: LogtoSsoDesired
   /** Organizations own SSO connectors the Control Plane manages, so single sign-on stays on without a deployment connector. */
   organizationSso?: boolean
+  directoryClaims?: boolean
   /** The document holds no SSO connector, so the managed one must not exist in Logto either. */
   ssoRemoved?: boolean
 }
@@ -576,7 +577,7 @@ export class LogtoAdminClaimClient {
       : desired.ssoRemoved
         ? await this.inspectRemovedSsoConnector()
         : null
-    const tokenClaims = desired.organizationSso === true ? await this.inspectTokenClaims() : null
+    const tokenClaims = desired.organizationSso || desired.directoryClaims ? await this.inspectTokenClaims() : null
     const accountEmail = desired.organizationSso === true ? await this.inspectAccountEmail() : null
     return {
       sso,
@@ -653,7 +654,8 @@ export class LogtoAdminClaimClient {
       desired.socialProviders,
       singleSignOnDesired(desired)
     )
-    const tokenClaimsChanged = desired.organizationSso === true ? await this.ensureTokenClaims() : false
+    const tokenClaimsChanged =
+      desired.organizationSso || desired.directoryClaims ? await this.ensureTokenClaims() : false
     const accountEmailChanged = desired.organizationSso === true ? await this.ensureAccountEmailNotEditable() : false
     const adminRoleCreated = (await this.ensureAdminRole()).created
     return {
