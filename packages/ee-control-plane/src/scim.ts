@@ -8,7 +8,7 @@ const core = 'urn:ietf:params:scim:schemas:core:2.0:'
 const text = z.string().trim().max(256)
 const user = z.object({
   userName: email,
-  active: z.boolean().optional(),
+  active: z.union([z.boolean(), z.stringbool({ truthy: ['true'], falsy: ['false'] })]).optional(),
   externalId: external.optional(),
   displayName: text.optional(),
   name: z.object({ givenName: text.optional(), familyName: text.optional() }).optional()
@@ -153,6 +153,13 @@ function applyPatch(kind: Kind, current: Record<string, unknown>, body: unknown)
     if (!entries.length) throw badPath()
     for (const [field, v] of entries) {
       const key = field.toLowerCase()
+      // A replacement can echo immutable attributes, but cannot change the binding.
+      if (!path && key === 'id') {
+        if (v !== current.id) throw immutable()
+        continue
+      }
+      // The service derives emails from userName on every verb. Aliases must never block a suspension.
+      if (kind === 'Users' && (key === 'emails' || /^emails\[\s*type\s+eq\s+"work"\s*\]\.value$/i.test(field))) continue
       if (kind === 'Groups') {
         const member = /^members\[\s*value\s+eq\s+"([^"]+)"\s*\]$/i.exec(field)
         if (member || key === 'members') {
