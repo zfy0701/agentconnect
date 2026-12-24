@@ -27,6 +27,7 @@ export interface ControlPlaneExtensionContext {
   clock: Clock
   /** The membership changes an organization's directory makes (resource-visibility.md §8.8). */
   directoryMembers: DirectoryMemberRepo
+  directoryTokenDigest(token: string): string
 }
 
 export type ControlPlaneExtensionFactory = (context: ControlPlaneExtensionContext) => ControlPlaneExtension

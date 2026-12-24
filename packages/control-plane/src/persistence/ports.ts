@@ -8338,6 +8338,8 @@ export interface DirectoryMemberRecord {
 }
 
 export interface DirectoryProvisionInput {
+  // Set by an explicit membership handover, never by an incoming directory request.
+  adopt?: boolean
   /** The directory's immutable id for the member: the key every later command uses. */
   externalId: string
   /** Evidence for the first binding and for display; never the key. */
